@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ChannelType } from 'discord.js';
+import { ChannelType, EmbedBuilder } from 'discord.js';
 import { beforeEach, test } from 'node:test';
 import type { ShiveronClient } from '../../src/core/ShiveronClient.js';
 import MessageCreateEvent from '../../src/events/MessageCreateEvent.js';
@@ -76,12 +76,14 @@ function message(overrides: Record<string, unknown> = {}, roleIds: string[] = []
 
 const run = (msg: never) => new MessageCreateEvent().execute(client, msg);
 
-test('a foreign message gets a translation reply that pings nobody', async () => {
+test('a foreign message gets a fenced translation reply that pings nobody', async () => {
 	await run(message());
 
 	assert.deepEqual(translateCalls, [[CONTENT, 'en', 'fr']]);
 	assert.equal(replies.length, 1);
-	assert.deepEqual((replies[0] as { allowedMentions: unknown }).allowedMentions, { repliedUser: false });
+	const reply = replies[0] as { embeds: EmbedBuilder[]; allowedMentions: unknown };
+	assert.equal(reply.embeds[0]?.toJSON().description, '```\nHello everyone\n```');
+	assert.deepEqual(reply.allowedMentions, { repliedUser: false });
 });
 
 test('bots, webhooks, direct messages and short messages are ignored', async () => {

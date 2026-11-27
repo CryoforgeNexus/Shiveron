@@ -67,6 +67,7 @@ export default class MessageCreateEvent extends BaseEvent<'messageCreate'> {
 				translatedText,
 				targetLanguage,
 				sourceLanguage,
+				codeBlock: true,
 			});
 
 			await message.reply({ embeds: [embed], allowedMentions: { repliedUser: false } });

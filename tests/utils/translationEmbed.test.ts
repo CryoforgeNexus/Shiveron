@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { codeBlock } from 'discord.js';
 import { test } from 'node:test';
 import { DISCORD_EMBED_DESCRIPTION_MAX_LENGTH } from '../../src/utils/constants.js';
 import { buildTranslationEmbed } from '../../src/utils/discord/translationEmbed.js';
@@ -48,6 +49,30 @@ test('a translation longer than the description limit is cut with an ellipsis', 
 
 	assert.equal(embed.description?.length, DISCORD_EMBED_DESCRIPTION_MAX_LENGTH);
 	assert.ok(embed.description?.endsWith('…'));
+});
+
+test('a fenced translation keeps both fences within the description limit', () => {
+	const embed = buildTranslationEmbed(echoTranslator, {
+		translatedText: 'a'.repeat(DISCORD_EMBED_DESCRIPTION_MAX_LENGTH),
+		targetLanguage: 'en',
+		sourceLanguage: null,
+		codeBlock: true,
+	}).toJSON();
+
+	assert.equal(embed.description?.length, DISCORD_EMBED_DESCRIPTION_MAX_LENGTH);
+	assert.ok(embed.description?.startsWith('```\n'));
+	assert.ok(embed.description?.endsWith('…\n```'));
+});
+
+test('triple backticks in the translation cannot close the code block', () => {
+	const embed = buildTranslationEmbed(echoTranslator, {
+		translatedText: 'Before ``` after',
+		targetLanguage: 'en',
+		sourceLanguage: null,
+		codeBlock: true,
+	}).toJSON();
+
+	assert.equal(embed.description, codeBlock('Before \\`\\`\\` after'));
 });
 
 test('a translation at the limit is kept whole', () => {

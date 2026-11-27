@@ -67,6 +67,8 @@ Create a TypeScript file in `src/events/`, exporting a class that extends `BaseE
 
 If a new event requires a gateway intent that is not already requested, add it to the intents array in the `ShiveronClient` constructor. A missing intent fails silently: the event simply never fires, which is a slow bug to find.
 
+Automatic replies and `/translate` use the shared translation embed builder with a fenced description. The builder reserves space for the fences before truncation.
+
 ## Internationalization
 
 Every user-visible string goes through the i18n layer. There are no exceptions, including error messages and ephemeral replies.

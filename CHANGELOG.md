@@ -43,6 +43,7 @@ All notable changes to Shiveron are documented here. Versions follow [Semantic V
 - A localized string could be corrupted when a substituted value (a username, for instance) contained another `${placeholder}`; substitution is now a single pass
 - Duration arguments such as `1.5h` or `1e3h` were silently read as `1h`; they are now rejected as invalid
 - A command failure on an expired interaction surfaced as an unhandled rejection instead of being logged
+- Automatic translation replies and `/translate` display translated text in a fenced code block.
 - Auto-translation reply not being awaited, so a failed reply surfaced as an unhandled rejection instead of being logged
 - Setup panel throwing instead of stopping cleanly when the join, leave or ban message prompt timed out
 - LibreTranslate requests had no timeout, so an unresponsive backend held a message handler open for minutes rather than failing and logging

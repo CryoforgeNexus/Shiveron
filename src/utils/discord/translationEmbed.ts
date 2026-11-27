@@ -1,4 +1,4 @@
-import { EmbedBuilder, type User } from 'discord.js';
+import { codeBlock, EmbedBuilder, escapeCodeBlock, type User } from 'discord.js';
 import type { Translator } from '../../core/I18N.js';
 import { DISCORD_EMBED_DESCRIPTION_MAX_LENGTH } from '../constants.js';
 import { langCodeToFlagEmoji } from '../flagLanguageMap.js';
@@ -7,6 +7,8 @@ import { langCodeToFlagEmoji } from '../flagLanguageMap.js';
 export interface TranslationEmbedOptions {
 	translatedText: string;
 	targetLanguage: string;
+	/** Wrap the description in a fenced code block. */
+	codeBlock?: boolean;
 	/** Language translated from, shown in the footer; omitted when unknown. */
 	sourceLanguage: string | null;
 	/** Person who asked for the translation, shown as the author. */
@@ -18,16 +20,15 @@ export interface TranslationEmbedOptions {
 /**
  * Builds the embed every translation is shown in: automatic, flag reaction, and `/translate`.
  *
- * The text is plain description, not a code block, so restored mentions, channels and emoji render (embeds never ping). It is cut to Discord's description limit, since a translation can run longer than its source.
+ * Caps the description at Discord's limit, including the fences when requested.
  * @param t - Translation function bound to the locale the embed is shown in.
  * @param options - The translation and its context.
  * @returns The embed, ready to send.
  */
 export function buildTranslationEmbed(t: Translator, options: TranslationEmbedOptions): EmbedBuilder {
-	const text =
-		options.translatedText.length > DISCORD_EMBED_DESCRIPTION_MAX_LENGTH
-			? `${options.translatedText.slice(0, DISCORD_EMBED_DESCRIPTION_MAX_LENGTH - 1)}…`
-			: options.translatedText;
+	const text = options.codeBlock ? escapeCodeBlock(options.translatedText) : options.translatedText;
+	const maxLength = DISCORD_EMBED_DESCRIPTION_MAX_LENGTH - (options.codeBlock ? codeBlock('').length : 0);
+	const description = text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
 
 	const embed = new EmbedBuilder()
 		.setTitle(
@@ -36,7 +37,7 @@ export function buildTranslationEmbed(t: Translator, options: TranslationEmbedOp
 				flag: langCodeToFlagEmoji(options.targetLanguage),
 			}),
 		)
-		.setDescription(text)
+		.setDescription(options.codeBlock ? codeBlock(description) : description)
 		.setColor('#46d8ef');
 
 	if (options.requester) {

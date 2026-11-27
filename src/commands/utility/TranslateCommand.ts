@@ -67,6 +67,7 @@ export default class TranslateCommand extends BaseCommand {
 			translatedText,
 			targetLanguage: targetLang,
 			sourceLanguage,
+			codeBlock: true,
 			requester: interaction.user,
 		});
 
