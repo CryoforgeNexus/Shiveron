@@ -29,6 +29,7 @@ export interface GuildSettings {
 	levelingEnabled: boolean;
 	levelUpMode: LevelUpAnnouncementMode;
 	levelUpChannelId: string | null;
+	levelUpMessage: string | null;
 	levelRewardsStack: boolean;
 	readonly createdAt: Date;
 	readonly updatedAt: Date;

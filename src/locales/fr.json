@@ -462,7 +462,7 @@
             "summary": "Niveaux ${state} · ${rewards} rôle(s) de récompense",
             "enabled": "activés",
             "disabled": "désactivés",
-            "status": "**Niveaux :** ${state}\n**Annonces :** ${announcements}\n**Rôles de récompense :** ${stacking}\n${rewards}",
+            "status": "**Niveaux :** ${state}\n**Annonces :** ${announcements}\n**Message :** ${message}\n**Rôles de récompense :** ${stacking}\n${rewards}",
             "announcements": {
                 "active": "dans le salon où le membre était actif",
                 "channel": "dans ${channel}",
@@ -482,7 +482,8 @@
                 "stack": "Cumuler les rôles de récompense",
                 "replace": "Remplacer les rôles de récompense précédents",
                 "add_reward": "Ajouter ou modifier un rôle de récompense",
-                "remove_reward": "Retirer un rôle de récompense"
+                "remove_reward": "Retirer un rôle de récompense",
+                "message": "Message de niveau"
             },
             "saved": "Enregistré.",
             "announcement_prompt": "Choisis le salon des annonces de niveau, annonce dans le salon où le membre était actif, ou désactive-les.",
@@ -502,7 +503,11 @@
             "reward_saved": "Les membres atteignant le niveau ${level} recevront ${role}. Les membres existants sont mis à jour à leur prochain niveau.",
             "remove_prompt": "Choisis la récompense à retirer",
             "remove_option": "Niveau ${level} : ${role}",
-            "reward_removed": "La récompense du niveau ${level} a été retirée. Les membres gardent les rôles déjà obtenus."
+            "reward_removed": "La récompense du niveau ${level} a été retirée. Les membres gardent les rôles déjà obtenus.",
+            "message_title": "Message de niveau",
+            "message_label": "Message (vide pour rétablir celui par défaut)",
+            "message_placeholder": "${user} a atteint le niveau ${level} ! Aussi : ${roles}, ${server}",
+            "message_default": "par défaut"
         }
     }
 }

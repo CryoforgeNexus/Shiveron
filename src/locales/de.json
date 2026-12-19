@@ -462,7 +462,7 @@
             "summary": "Leveling ist ${state} · ${rewards} Belohnungsrolle(n)",
             "enabled": "aktiviert",
             "disabled": "deaktiviert",
-            "status": "**Leveling:** ${state}\n**Ankündigungen:** ${announcements}\n**Belohnungsrollen:** ${stacking}\n${rewards}",
+            "status": "**Leveling:** ${state}\n**Ankündigungen:** ${announcements}\n**Nachricht:** ${message}\n**Belohnungsrollen:** ${stacking}\n${rewards}",
             "announcements": {
                 "active": "im Kanal, in dem das Mitglied aktiv war",
                 "channel": "in ${channel}",
@@ -482,7 +482,8 @@
                 "stack": "Belohnungsrollen sammeln",
                 "replace": "Vorherige Belohnungsrollen ersetzen",
                 "add_reward": "Belohnungsrolle hinzufügen oder ändern",
-                "remove_reward": "Belohnungsrolle entfernen"
+                "remove_reward": "Belohnungsrolle entfernen",
+                "message": "Levelaufstiegs-Nachricht"
             },
             "saved": "Gespeichert.",
             "announcement_prompt": "Wähle den Kanal für Level-Ankündigungen, kündige im Kanal an, in dem das Mitglied aktiv war, oder schalte sie aus.",
@@ -502,7 +503,11 @@
             "reward_saved": "Mitglieder, die Level ${level} erreichen, erhalten ${role}. Bestehende Mitglieder werden beim nächsten Levelaufstieg aktualisiert.",
             "remove_prompt": "Wähle die zu entfernende Belohnung",
             "remove_option": "Level ${level}: ${role}",
-            "reward_removed": "Die Belohnung für Level ${level} wurde entfernt. Mitglieder behalten bereits erhaltene Rollen."
+            "reward_removed": "Die Belohnung für Level ${level} wurde entfernt. Mitglieder behalten bereits erhaltene Rollen.",
+            "message_title": "Levelaufstiegs-Nachricht",
+            "message_label": "Nachricht (leer stellt den Standard wieder her)",
+            "message_placeholder": "${user} hat Level ${level} erreicht! Außerdem: ${roles}, ${server}",
+            "message_default": "Standard"
         }
     }
 }

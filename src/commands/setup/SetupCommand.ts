@@ -37,6 +37,7 @@ import {
 	ACTIVITY_LOG_CHANNEL_SETTINGS,
 	INTERACTION_TIMEOUT_MS,
 	LEVELING_MAX_REWARDS,
+	LEVEL_UP_MESSAGE_MAX_LENGTH,
 	LEVELING_MAX_REWARD_LEVEL,
 	type ActivityLogCategory,
 } from '../../utils/constants.js';
@@ -477,6 +478,7 @@ export default class SetupCommand extends BaseCommand {
 				? t('leveling.setup.announcements.channel', { channel: `<#${settings.levelUpChannelId}>` })
 				: t(`leveling.setup.announcements.${settings.levelUpMode === 'off' ? 'off' : 'active'}`);
 		return t('leveling.setup.status', {
+			message: settings.levelUpMessage ?? t('leveling.setup.message_default'),
 			state: t(settings.levelingEnabled ? 'leveling.setup.enabled' : 'leveling.setup.disabled'),
 			announcements,
 			stacking: t(
@@ -511,6 +513,7 @@ export default class SetupCommand extends BaseCommand {
 			const actions = [
 				['toggle', settings.levelingEnabled ? 'disable' : 'enable'],
 				['announcements', 'announcements'],
+				['message', 'message'],
 				['stacking', settings.levelRewardsStack ? 'replace' : 'stack'],
 				['add_reward', 'add_reward'],
 				...(rewards.length ? [['remove_reward', 'remove_reward']] : []),
@@ -546,6 +549,10 @@ export default class SetupCommand extends BaseCommand {
 				await this.addLevelReward(client, interaction, selection, rewards, t);
 				return;
 			}
+			if (action === 'message') {
+				await this.configureLevelUpMessage(client, interaction, selection, settings, t);
+				return;
+			}
 			await selection.deferUpdate();
 			if (action === 'toggle' || action === 'stacking') {
 				const patch =
@@ -575,7 +582,10 @@ export default class SetupCommand extends BaseCommand {
 		client: ShiveronClient,
 		interaction: StringSelectMenuInteraction<'cached'>,
 		patch: Partial<
-			Pick<GuildSettings, 'levelingEnabled' | 'levelRewardsStack' | 'levelUpMode' | 'levelUpChannelId'>
+			Pick<
+				GuildSettings,
+				'levelingEnabled' | 'levelRewardsStack' | 'levelUpMode' | 'levelUpChannelId' | 'levelUpMessage'
+			>
 		>,
 		t: Translator,
 	): Promise<void> {
@@ -592,6 +602,54 @@ export default class SetupCommand extends BaseCommand {
 			content: `${t('leveling.setup.saved')}\n${this.formatLevelingStatus(updated, rewards, t)}`,
 			components: [],
 		});
+	}
+
+	/**
+	 * Opens a modal for the level-up announcement text. An empty submission restores the default text.
+	 * @param client - Bot client providing settings and the leveling service.
+	 * @param interaction - Administrator's selection from the main setup panel.
+	 * @param action - The component interaction that chose to edit the message; it opens the modal.
+	 * @param settings - Current guild settings, used to prefill the modal.
+	 * @param t - Translator bound to the administrator's language.
+	 */
+	private async configureLevelUpMessage(
+		client: ShiveronClient,
+		interaction: StringSelectMenuInteraction<'cached'>,
+		action: MessageComponentInteraction,
+		settings: GuildSettings,
+		t: Translator,
+	): Promise<void> {
+		const input = new TextInputBuilder()
+			.setCustomId('message')
+			.setLabel(t('leveling.setup.message_label'))
+			.setPlaceholder(t('leveling.setup.message_placeholder'))
+			.setStyle(TextInputStyle.Paragraph)
+			.setMaxLength(LEVEL_UP_MESSAGE_MAX_LENGTH)
+			.setRequired(false);
+		if (settings.levelUpMessage) input.setValue(settings.levelUpMessage);
+		const modal = new ModalBuilder()
+			.setCustomId('leveling_message')
+			.setTitle(t('leveling.setup.message_title'))
+			.addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(input));
+		await action.showModal(modal);
+		const submitted = await action
+			.awaitModalSubmit({
+				time: INTERACTION_TIMEOUT_MS,
+				filter: (submission) =>
+					submission.user.id === interaction.user.id && submission.customId === modal.data.custom_id,
+			})
+			.catch(() => null);
+		if (!submitted) {
+			await interaction.editReply({ components: [] });
+			return;
+		}
+		await submitted.deferUpdate();
+		if (!submitted.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
+			await interaction.editReply({ content: t('error.command_failed'), components: [] });
+			return;
+		}
+		const text = submitted.fields.getTextInputValue('message').trim();
+		await this.saveLevelingSettings(client, interaction, { levelUpMessage: text || null }, t);
 	}
 
 	/**

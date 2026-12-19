@@ -57,6 +57,7 @@ beforeEach(() => {
 		levelingEnabled: true,
 		levelUpMode: 'active',
 		levelUpChannelId: null,
+		levelUpMessage: null,
 		levelRewardsStack: false,
 		lang: 'en',
 	};
@@ -134,6 +135,7 @@ function guild(heldRoleIds: string[] = [], voice: Record<string, unknown>[] = []
 	};
 	const target = {
 		id: 'g1',
+		name: 'Test Server',
 		afkChannelId: 'afk',
 		members: {
 			cache: new Map([['u1', member]]),
@@ -219,6 +221,13 @@ test('crossing a level announces it in the channel where the member was active, 
 	assert.equal(sent[0]?.channel, 'chat');
 	assert.match(sent[0]?.content ?? '', /^leveling\.announce\.level_up .*"level":1/);
 	assert.deepEqual(sent[0]?.allowedMentions, { parse: [] });
+});
+
+test('a custom level-up message replaces the default text and fills its placeholders', async () => {
+	settings.levelUpMessage = 'GG ${user}, level ${level} in ${server} ${missing}';
+	totals.set('u1', { chatXp: 95, voiceXp: 0 });
+	await service.awardMessageXp(message());
+	assert.equal(sent[0]?.content, 'GG <@u1>, level 1 in Test Server ${missing}');
 });
 
 test('a level-up is recorded in the leveling activity log even when announcements are off', async () => {

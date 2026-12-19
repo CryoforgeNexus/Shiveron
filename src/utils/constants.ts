@@ -156,6 +156,9 @@ export const LEVELING_LEADERBOARD_MAX_ENTRIES = 100;
 export const LEVELING_PROGRESS_BAR_LENGTH = 12;
 
 // Guild settings columns and accepted values for where level-up announcements go.
+/** Longest custom level-up message, bounded by the `levelUpMessage` column. */
+export const LEVEL_UP_MESSAGE_MAX_LENGTH = 255;
+
 export const LEVEL_UP_ANNOUNCEMENT_MODES = ['active', 'channel', 'off'] as const;
 export type LevelUpAnnouncementMode = (typeof LEVEL_UP_ANNOUNCEMENT_MODES)[number];
 

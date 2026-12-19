@@ -462,7 +462,7 @@
             "summary": "Leveling is ${state} · ${rewards} reward role(s)",
             "enabled": "enabled",
             "disabled": "disabled",
-            "status": "**Leveling:** ${state}\n**Announcements:** ${announcements}\n**Reward roles:** ${stacking}\n${rewards}",
+            "status": "**Leveling:** ${state}\n**Announcements:** ${announcements}\n**Message:** ${message}\n**Reward roles:** ${stacking}\n${rewards}",
             "announcements": {
                 "active": "in the channel where the member was active",
                 "channel": "in ${channel}",
@@ -482,7 +482,8 @@
                 "stack": "Stack reward roles",
                 "replace": "Replace previous reward roles",
                 "add_reward": "Add or change a reward role",
-                "remove_reward": "Remove a reward role"
+                "remove_reward": "Remove a reward role",
+                "message": "Level-up message"
             },
             "saved": "Saved.",
             "announcement_prompt": "Choose the channel for level-up announcements, or announce in the channel where the member was active, or turn them off.",
@@ -502,7 +503,11 @@
             "reward_saved": "Members reaching level ${level} will receive ${role}. Existing members are updated at their next level-up.",
             "remove_prompt": "Choose the reward to remove",
             "remove_option": "Level ${level}: ${role}",
-            "reward_removed": "The level ${level} reward was removed. Members keep roles they already have."
+            "reward_removed": "The level ${level} reward was removed. Members keep roles they already have.",
+            "message_title": "Level-up message",
+            "message_label": "Message (empty restores the default)",
+            "message_placeholder": "${user} reached level ${level}! Also: ${roles}, ${server}",
+            "message_default": "default"
         }
     }
 }

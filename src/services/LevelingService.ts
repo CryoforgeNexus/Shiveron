@@ -22,6 +22,7 @@ import {
 	LEVELING_VOICE_TICK_MS,
 	MS_PER_SECOND,
 } from '../utils/constants.js';
+import { interpolate } from '../utils/formatters.js';
 import { levelFromXp, planRewardRoles, voiceXpAwards, type VoiceParticipant } from '../utils/leveling.js';
 import type { ActivityLogService } from './ActivityLogService.js';
 import type { GuildSettingsService } from './GuildSettingsService.js';
@@ -525,7 +526,9 @@ export class LevelingService {
 		const t = this.i18n.getTranslator(settings.lang);
 		const vars = { user: `<@${userId}>`, level, roles: granted.map((roleId) => `<@&${roleId}>`).join(', ') };
 		await channel.send({
-			content: t(granted.length ? 'leveling.announce.reward' : 'leveling.announce.level_up', vars),
+			content: settings.levelUpMessage
+				? interpolate(settings.levelUpMessage, { ...vars, server: guild.name })
+				: t(granted.length ? 'leveling.announce.reward' : 'leveling.announce.level_up', vars),
 			allowedMentions: { parse: [] },
 		});
 	}

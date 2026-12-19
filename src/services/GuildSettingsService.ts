@@ -30,6 +30,7 @@ const writableSettings = [
 	'levelingEnabled',
 	'levelUpMode',
 	'levelUpChannelId',
+	'levelUpMessage',
 	'levelRewardsStack',
 ] as const;
 

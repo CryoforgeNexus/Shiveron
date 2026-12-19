@@ -174,6 +174,7 @@ async function setupLeveling({ action, levelText = '7', rewards = [], roleAboveB
 		levelRewardsStack: false,
 		levelUpMode: 'active',
 		levelUpChannelId: null,
+		levelUpMessage: null,
 		lang: 'en',
 	};
 	const client = {
