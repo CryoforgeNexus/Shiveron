@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import { activityLogCodeBlock } from '../utils/discord/activityLogCodeBlock.js';
 import type { ClientEvents } from 'discord.js';
 import { BaseEvent } from '../core/BaseEvent.js';
@@ -14,8 +15,12 @@ export default class RoleDeleteEvent extends BaseEvent<'roleDelete'> {
 	 * @param role - Affected role supplied by Discord.
 	 */
 	public override async execute(client: ShiveronClient, role: ClientEvents['roleDelete'][0]): Promise<void> {
-		await client.activityLogService.publish(role.guild, 'roles', 'role_delete', (t) =>
-			t('activity_log.detail.role', { role: role.id, name: activityLogCodeBlock(role.name) }),
+		await client.activityLogService.publish(
+			role.guild,
+			'roles',
+			'role_delete',
+			(t) => t('activity_log.detail.role', { role: role.id, name: activityLogCodeBlock(role.name) }),
+			{ audit: { type: AuditLogEvent.RoleDelete, targetId: role.id } },
 		);
 		await client.levelingService
 			.removeRewardsForRole(role.guild.id, role.id)

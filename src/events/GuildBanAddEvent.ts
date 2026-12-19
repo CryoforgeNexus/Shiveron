@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import type { ClientEvents } from 'discord.js';
 import { BaseEvent } from '../core/BaseEvent.js';
 import type { ShiveronClient } from '../core/ShiveronClient.js';
@@ -18,7 +19,7 @@ export default class GuildBanAddEvent extends BaseEvent<'guildBanAdd'> {
 			'moderation',
 			'member_ban',
 			(t) => t('activity_log.detail.user', { user: ban.user.id }),
-			{ author: ban.user },
+			{ author: ban.user, audit: { type: AuditLogEvent.MemberBanAdd, targetId: ban.user.id } },
 		);
 		await client.levelingService
 			.deleteMember(ban.guild.id, ban.user.id)

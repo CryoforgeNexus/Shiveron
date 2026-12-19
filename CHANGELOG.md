@@ -22,6 +22,7 @@ All notable changes to Shiveron are documented here. Versions follow [Semantic V
 - Release workflow: pushing a `v*` tag publishes a Forgejo release whose notes are the matching CHANGELOG section, so the published notes are the ones written by hand
 
 ### Changed
+- Activity log entries for bans, unbans, channel, role, thread and server changes, and for role grants and removals, now name the member who did it, read from the audit log. Without the View Audit Log permission, entries are logged as before without the actor.
 - Activity log embeds show available member names and avatars, action emojis, severity colors, and the server name next to the timestamp. User-written text appears in code blocks.
 - Replaced Sequelize with node-postgres and versioned migrations that preserve existing settings, moderation records, and temporary voice data
 - Patched the PostgreSQL 16 image and rebuilt LibreTranslate 1.10.0 on Ubuntu 24.04 and NVIDIA CUDA 12.9 bases with updated web dependencies

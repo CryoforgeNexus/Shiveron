@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import type { ClientEvents } from 'discord.js';
 import { BaseEvent } from '../core/BaseEvent.js';
 import type { ShiveronClient } from '../core/ShiveronClient.js';
@@ -37,11 +38,16 @@ export default class ThreadUpdateEvent extends BaseEvent<'threadUpdate'> {
 		const fields = changed.filter(([, differs]) => differs).map(([field]) => field);
 		if (!fields.length) return;
 
-		await client.activityLogService.publish(thread.guild, 'server', 'thread_update', (t) =>
-			[
-				t('activity_log.detail.thread', { thread: id, name: activityLogCodeBlock(name) }),
-				describeSettingsChange(t, fields, oldThread.name, name),
-			].join('\n'),
+		await client.activityLogService.publish(
+			thread.guild,
+			'server',
+			'thread_update',
+			(t) =>
+				[
+					t('activity_log.detail.thread', { thread: id, name: activityLogCodeBlock(name) }),
+					describeSettingsChange(t, fields, oldThread.name, name),
+				].join('\n'),
+			{ audit: { type: AuditLogEvent.ThreadUpdate, targetId: id } },
 		);
 	}
 }

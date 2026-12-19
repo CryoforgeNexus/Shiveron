@@ -408,7 +408,8 @@
             "thread": "Thread `${thread}`\n${name}",
             "invite": "Invite reference · `${reference}`",
             "invite_channel": "Channel · <#${channel}>",
-            "vanity_invite": "Custom server invite"
+            "vanity_invite": "Custom server invite",
+            "executor": "Done by <@${user}>"
         },
         "field": {
             "name": "name",

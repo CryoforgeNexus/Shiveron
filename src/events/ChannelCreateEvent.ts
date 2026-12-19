@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import { activityLogCodeBlock } from '../utils/discord/activityLogCodeBlock.js';
 import type { ClientEvents } from 'discord.js';
 import { BaseEvent } from '../core/BaseEvent.js';
@@ -14,8 +15,12 @@ export default class ChannelCreateEvent extends BaseEvent<'channelCreate'> {
 	 * @param channel - Affected channel supplied by Discord.
 	 */
 	public override async execute(client: ShiveronClient, channel: ClientEvents['channelCreate'][0]): Promise<void> {
-		await client.activityLogService.publish(channel.guild, 'server', 'channel_create', (t) =>
-			t('activity_log.detail.channel', { channel: channel.id, name: activityLogCodeBlock(channel.name) }),
+		await client.activityLogService.publish(
+			channel.guild,
+			'server',
+			'channel_create',
+			(t) => t('activity_log.detail.channel', { channel: channel.id, name: activityLogCodeBlock(channel.name) }),
+			{ audit: { type: AuditLogEvent.ChannelCreate, targetId: channel.id } },
 		);
 	}
 }

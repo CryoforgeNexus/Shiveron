@@ -408,7 +408,8 @@
             "thread": "Thread `${thread}`\n${name}",
             "invite": "Einladungsreferenz · `${reference}`",
             "invite_channel": "Kanal · <#${channel}>",
-            "vanity_invite": "Benutzerdefinierte Servereinladung"
+            "vanity_invite": "Benutzerdefinierte Servereinladung",
+            "executor": "Durch <@${user}>"
         },
         "field": {
             "name": "Name",

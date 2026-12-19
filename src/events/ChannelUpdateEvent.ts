@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import { activityLogCodeBlock } from '../utils/discord/activityLogCodeBlock.js';
 import type { ClientEvents } from 'discord.js';
 import { BaseEvent } from '../core/BaseEvent.js';
@@ -68,11 +69,16 @@ export default class ChannelUpdateEvent extends BaseEvent<'channelUpdate'> {
 		const fields = changed.filter(([, value]) => value).map(([field]) => field);
 		if (!fields.length) return;
 
-		await client.activityLogService.publish(channel.guild, 'server', 'channel_update', (t) =>
-			[
-				t('activity_log.detail.channel', { name: activityLogCodeBlock(name), channel: channel.id }),
-				describeSettingsChange(t, fields, oldChannel.name, name),
-			].join('\n'),
+		await client.activityLogService.publish(
+			channel.guild,
+			'server',
+			'channel_update',
+			(t) =>
+				[
+					t('activity_log.detail.channel', { name: activityLogCodeBlock(name), channel: channel.id }),
+					describeSettingsChange(t, fields, oldChannel.name, name),
+				].join('\n'),
+			{ audit: { type: AuditLogEvent.ChannelUpdate, targetId: channel.id } },
 		);
 	}
 }

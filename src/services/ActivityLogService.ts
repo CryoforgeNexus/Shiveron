@@ -1,11 +1,13 @@
 import { ChannelType, EmbedBuilder, PermissionFlagsBits, time } from 'discord.js';
-import type { Guild, GuildBasedChannel, TextChannel, User } from 'discord.js';
+import type { AuditLogEvent, Guild, GuildBasedChannel, TextChannel, User } from 'discord.js';
 import type { I18N, Translator } from '../core/I18N.js';
 import type { ShiveronLogger } from '../core/ShiveronLogger.js';
 import type { GuildSettingsService } from './GuildSettingsService.js';
 import {
 	ACTIVITY_LOG_APPEARANCE,
 	ACTIVITY_LOG_CHANNEL_SETTINGS,
+	AUDIT_LOG_LOOKUP_LIMIT,
+	AUDIT_LOG_LOOKUP_WINDOW_MS,
 	DISCORD_EMBED_DESCRIPTION_MAX_LENGTH,
 	type ActivityLogCategory,
 } from '../utils/constants.js';
@@ -14,6 +16,8 @@ import { activityLogCodeBlock } from '../utils/discord/activityLogCodeBlock.js';
 interface ActivityLogOptions {
 	author?: Pick<User, 'displayName' | 'displayAvatarURL'> | null;
 	sourceChannelId?: string;
+	/** Audit log action and target used to name the member who caused the event. */
+	audit?: { type: AuditLogEvent; targetId: string };
 }
 
 /** Sends localized guild activity records to configured Discord text channels. */
@@ -68,7 +72,7 @@ export class ActivityLogService {
 		category: ActivityLogCategory,
 		event: keyof typeof ACTIVITY_LOG_APPEARANCE,
 		describe: (t: Translator) => string,
-		{ author, sourceChannelId }: ActivityLogOptions = {},
+		{ author, sourceChannelId, audit }: ActivityLogOptions = {},
 	): Promise<void> {
 		try {
 			const settings = await this.settings.getGuildSettingsById(guild.id);
@@ -88,7 +92,11 @@ export class ActivityLogService {
 				return;
 			}
 			const t = this.i18n.getTranslator(settings.lang);
-			const description = describe(t);
+			const executor = audit ? await this.findExecutor(guild, audit.type, audit.targetId) : null;
+			const body = describe(t);
+			const description = executor
+				? t('activity_log.detail.executor', { user: executor.id }) + '\n' + body
+				: body;
 			const [emoji, color] = ACTIVITY_LOG_APPEARANCE[event];
 			const embed = new EmbedBuilder()
 				.setTitle(`${emoji} ${t(`activity_log.event.${event}`)}`)
@@ -100,13 +108,37 @@ export class ActivityLogService {
 						: description,
 				)
 				.setTimestamp();
-			if (author) {
-				embed.setAuthor({ name: author.displayName, iconURL: author.displayAvatarURL() });
+			const header = author ?? executor;
+			if (header) {
+				embed.setAuthor({ name: header.displayName, iconURL: header.displayAvatarURL() });
 			}
 			await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
 		} catch {
 			// Discord error objects can include the outbound message body.
 			this.logger.warn(`Could not publish ${event} activity in guild ${guild.id}.`);
+		}
+	}
+
+	/**
+	 * Finds who performed a recent audited action. Returns null when the bot lacks the View Audit Log permission, no matching entry is recent, or Discord rejects the lookup.
+	 * @param guild - Guild whose audit log is read.
+	 * @param type - Audit log action to look for.
+	 * @param targetId - ID of the object the action was applied to.
+	 * @returns The executing user, or null when unknown.
+	 */
+	private async findExecutor(guild: Guild, type: AuditLogEvent, targetId: string): Promise<User | null> {
+		if (!guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog)) return null;
+		try {
+			const logs = await guild.fetchAuditLogs({ type, limit: AUDIT_LOG_LOOKUP_LIMIT });
+			const now = Date.now();
+			const entry = logs.entries.find(
+				(candidate) =>
+					candidate.targetId === targetId && now - candidate.createdTimestamp <= AUDIT_LOG_LOOKUP_WINDOW_MS,
+			);
+			return entry?.executor && !entry.executor.partial ? entry.executor : null;
+		} catch {
+			this.logger.debug(`Could not read the audit log of guild ${guild.id}.`);
+			return null;
 		}
 	}
 

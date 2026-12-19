@@ -105,6 +105,7 @@ export default class GuildAuditLogEntryCreateEvent extends BaseEvent<'guildAudit
 		targetId: string,
 	): Promise<void> {
 		const author = guild.members.cache.get(targetId) ?? client.users.cache.get(targetId) ?? null;
+		const { executorId } = entry;
 		for (const change of entry.changes) {
 			if ((change.key !== '$add' && change.key !== '$remove') || !change.new?.length) continue;
 			const added = change.key === '$add';
@@ -115,7 +116,9 @@ export default class GuildAuditLogEntryCreateEvent extends BaseEvent<'guildAudit
 				added ? 'member_roles_added' : 'member_roles_removed',
 				(t) =>
 					[
-						t('activity_log.detail.user', { user: targetId }),
+						executorId
+							? t('activity_log.detail.moderation', { moderator: executorId, user: targetId })
+							: t('activity_log.detail.user', { user: targetId }),
 						t(added ? 'activity_log.detail.roles_added' : 'activity_log.detail.roles_removed', { roles }),
 					].join('\n'),
 				{ author },

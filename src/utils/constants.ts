@@ -173,3 +173,9 @@ export const TRANSLATION_REQUEST_TIMEOUT_MS = 10_000;
 
 // The availability probe reads a static list and answers immediately when the backend is healthy, so it is held to a much shorter deadline.
 export const TRANSLATION_PROBE_TIMEOUT_MS = 5_000;
+
+/** Maximum age of an audit log entry that is attributed to a gateway event. */
+export const AUDIT_LOG_LOOKUP_WINDOW_MS = 10_000;
+
+/** Number of recent audit log entries inspected when attributing a gateway event. */
+export const AUDIT_LOG_LOOKUP_LIMIT = 10;

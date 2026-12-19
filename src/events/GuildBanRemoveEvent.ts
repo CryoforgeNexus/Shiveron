@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import type { ClientEvents } from 'discord.js';
 import { BaseEvent } from '../core/BaseEvent.js';
 import type { ShiveronClient } from '../core/ShiveronClient.js';
@@ -18,7 +19,7 @@ export default class GuildBanRemoveEvent extends BaseEvent<'guildBanRemove'> {
 			'moderation',
 			'member_unban',
 			(t) => t('activity_log.detail.user', { user: ban.user.id }),
-			{ author: ban.user },
+			{ author: ban.user, audit: { type: AuditLogEvent.MemberBanRemove, targetId: ban.user.id } },
 		);
 	}
 }

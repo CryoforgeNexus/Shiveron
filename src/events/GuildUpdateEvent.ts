@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import type { Guild } from 'discord.js';
 import { BaseEvent } from '../core/BaseEvent.js';
 import type { ShiveronClient } from '../core/ShiveronClient.js';
@@ -43,8 +44,12 @@ export default class GuildUpdateEvent extends BaseEvent<'guildUpdate'> {
 		const fields = changed.filter(([, value]) => value).map(([field]) => field);
 		if (!fields.length) return;
 
-		await client.activityLogService.publish(guild, 'server', 'guild_update', (t) =>
-			describeSettingsChange(t, fields, oldGuild.name, name),
+		await client.activityLogService.publish(
+			guild,
+			'server',
+			'guild_update',
+			(t) => describeSettingsChange(t, fields, oldGuild.name, name),
+			{ audit: { type: AuditLogEvent.GuildUpdate, targetId: guild.id } },
 		);
 	}
 }

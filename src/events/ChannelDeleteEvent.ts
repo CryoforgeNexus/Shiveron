@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import { activityLogCodeBlock } from '../utils/discord/activityLogCodeBlock.js';
 import { ChannelType } from 'discord.js';
 import type { ClientEvents } from 'discord.js';
@@ -20,8 +21,13 @@ export default class ChannelDeleteEvent extends BaseEvent<'channelDelete'> {
 			return;
 		}
 		await Promise.all([
-			client.activityLogService.publish(channel.guild, 'server', 'channel_delete', (t) =>
-				t('activity_log.detail.channel', { channel: channel.id, name: activityLogCodeBlock(channel.name) }),
+			client.activityLogService.publish(
+				channel.guild,
+				'server',
+				'channel_delete',
+				(t) =>
+					t('activity_log.detail.channel', { channel: channel.id, name: activityLogCodeBlock(channel.name) }),
+				{ audit: { type: AuditLogEvent.ChannelDelete, targetId: channel.id } },
 			),
 			channel.type === ChannelType.GuildVoice
 				? handleDeletedTempVoiceChannel(client, channel.guild, channel.id).catch(() =>

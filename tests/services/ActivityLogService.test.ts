@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ChannelType, PermissionFlagsBits, PermissionsBitField } from 'discord.js';
+import { AuditLogEvent, ChannelType, Collection, PermissionFlagsBits, PermissionsBitField } from 'discord.js';
 import type { Guild, MessageCreateOptions } from 'discord.js';
 import type { I18N } from '../../src/core/I18N.js';
 import { ActivityLogService } from '../../src/services/ActivityLogService.js';
@@ -129,4 +129,46 @@ test('severity colors differ and moderation reasons are included as fenced text'
 		.map((embed) => ('toJSON' in embed ? embed.toJSON() : embed));
 	assert.equal(new Set(payloads.map((embed) => embed.color)).size, 3);
 	assert.ok(payloads[1]?.description?.includes(JSON.stringify('```\n**a reason**\n```')));
+});
+
+test('names the member who caused an audited event and ignores stale or unrelated entries', async () => {
+	const { service, guild, sent } = fixture();
+	const executor = {
+		id: 'mod',
+		partial: false,
+		displayName: 'Mod',
+		displayAvatarURL: () => 'https://example.com/mod.png',
+	};
+	const entry = (targetId: string, age: number) => ({ targetId, createdTimestamp: Date.now() - age, executor });
+	Object.assign(guild.members.me ?? {}, { permissions: new PermissionsBitField([PermissionFlagsBits.ViewAuditLog]) });
+	Object.assign(guild, {
+		fetchAuditLogs: async () => ({
+			entries: new Collection([
+				['1', entry('other', 0)],
+				['2', entry('old', 60_000)],
+				['3', entry('role', 1000)],
+			]),
+		}),
+	});
+	const audit = (targetId: string) => ({ type: AuditLogEvent.RoleDelete, targetId });
+	await service.publish(guild, 'messages', 'message_delete', () => 'body', { audit: audit('role') });
+	await service.publish(guild, 'messages', 'message_delete', () => 'body', { audit: audit('old') });
+	await service.publish(guild, 'messages', 'message_delete', () => 'body', { audit: audit('missing') });
+	const payloads = sent
+		.flatMap((message) => message.embeds ?? [])
+		.map((embed) => ('toJSON' in embed ? embed.toJSON() : embed));
+	assert.equal(payloads[0]?.description, 'activity_log.detail.executor {"user":"mod"}\nbody');
+	assert.equal(payloads[0]?.author?.name, 'Mod');
+	assert.equal(payloads[1]?.description, 'body');
+	assert.equal(payloads[2]?.description, 'body');
+});
+
+test('skips the audit lookup without the View Audit Log permission', async () => {
+	const { service, guild, sent } = fixture();
+	Object.assign(guild.members.me ?? {}, { permissions: new PermissionsBitField() });
+	Object.assign(guild, { fetchAuditLogs: async () => assert.fail('Read the audit log without permission') });
+	await service.publish(guild, 'messages', 'message_delete', () => 'body', {
+		audit: { type: AuditLogEvent.RoleDelete, targetId: 'role' },
+	});
+	assert.equal(sent.length, 1);
 });

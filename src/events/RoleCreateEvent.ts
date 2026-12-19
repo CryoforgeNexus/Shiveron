@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import { activityLogCodeBlock } from '../utils/discord/activityLogCodeBlock.js';
 import type { ClientEvents } from 'discord.js';
 import { BaseEvent } from '../core/BaseEvent.js';
@@ -14,8 +15,12 @@ export default class RoleCreateEvent extends BaseEvent<'roleCreate'> {
 	 * @param role - Affected role supplied by Discord.
 	 */
 	public override async execute(client: ShiveronClient, role: ClientEvents['roleCreate'][0]): Promise<void> {
-		await client.activityLogService.publish(role.guild, 'roles', 'role_create', (t) =>
-			t('activity_log.detail.role', { role: role.id, name: activityLogCodeBlock(role.name) }),
+		await client.activityLogService.publish(
+			role.guild,
+			'roles',
+			'role_create',
+			(t) => t('activity_log.detail.role', { role: role.id, name: activityLogCodeBlock(role.name) }),
+			{ audit: { type: AuditLogEvent.RoleCreate, targetId: role.id } },
 		);
 	}
 }

@@ -1,3 +1,4 @@
+import { AuditLogEvent } from 'discord.js';
 import { activityLogCodeBlock } from '../utils/discord/activityLogCodeBlock.js';
 import type { Role } from 'discord.js';
 import { BaseEvent } from '../core/BaseEvent.js';
@@ -35,11 +36,16 @@ export default class RoleUpdateEvent extends BaseEvent<'roleUpdate'> {
 		const fields = changed.filter(([, value]) => value).map(([field]) => field);
 		if (!fields.length) return;
 
-		await client.activityLogService.publish(role.guild, 'roles', 'role_update', (t) =>
-			[
-				t('activity_log.detail.role', { name: activityLogCodeBlock(name), role: role.id }),
-				describeSettingsChange(t, fields, oldRole.name, name),
-			].join('\n'),
+		await client.activityLogService.publish(
+			role.guild,
+			'roles',
+			'role_update',
+			(t) =>
+				[
+					t('activity_log.detail.role', { name: activityLogCodeBlock(name), role: role.id }),
+					describeSettingsChange(t, fields, oldRole.name, name),
+				].join('\n'),
+			{ audit: { type: AuditLogEvent.RoleUpdate, targetId: role.id } },
 		);
 	}
 }

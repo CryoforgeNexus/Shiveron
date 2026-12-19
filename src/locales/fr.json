@@ -408,7 +408,8 @@
             "thread": "Fil `${thread}`\n${name}",
             "invite": "Référence de l’invitation · `${reference}`",
             "invite_channel": "Salon · <#${channel}>",
-            "vanity_invite": "Invitation personnalisée du serveur"
+            "vanity_invite": "Invitation personnalisée du serveur",
+            "executor": "Par <@${user}>"
         },
         "field": {
             "name": "nom",
