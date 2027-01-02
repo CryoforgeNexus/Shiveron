@@ -41,9 +41,9 @@ When an implementation conflicts with these rules, preserve the architecture ove
 - Every exported class, method and interface gets TSDoc with `@param` and `@returns`, describing behaviour and invariants, in a formal tone without "we" or "you". Don't wrap a comment that fits on one line.
 
 ## Verify
-- `npm run build`, `npm test` (what CI runs), `npm run lint`, `npm run format:check`; fixes with `npm run lint:fix` and `npm run format`.
+- A code change: `npm test`, `npm run lint` and `npm run format:check` once it's finished, not after each edit (CI runs them again, and the build). A docs-only change: `npm run format:check`. Fixes with `npm run lint:fix` and `npm run format`.
 - New non-trivial logic gets a test under `tests/`, mirroring `src/`, with stubbed client and Discord objects; never a live service.
-- `npm test` stubs Discord and never touches PostgreSQL: it doesn't cover commands, the setup panel or voice. A green build is not a passing test. Discord behaviour (permissions, intents, role hierarchy, timing) is checked against a real guild with `docker compose up -d --build` and `NODE_ENV=development`, including failure paths; say what was and wasn't verified.
+- `npm test` stubs Discord and never touches PostgreSQL: it doesn't cover commands, the setup panel or voice. A green build is not a passing test. When the change affects Discord behaviour (permissions, intents, role hierarchy, timing), check it against a real guild with `docker compose up -d --build` and `NODE_ENV=development`, including failure paths; say what was and wasn't verified.
 
 ## Git
 - Conventional Commits with a scope from `commands`, `events`, `services`, `models`, `core`, `utils`, `locales`, `docker`, `repo` (details in `CONTRIBUTING.md`). Update `DEVELOPMENT.md` and `CHANGELOG.md` when behaviour changes.
